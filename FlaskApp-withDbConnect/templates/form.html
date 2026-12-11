@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save User Details</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main>
+    <div class="card">
+      <aside>
+        <p class="status {{ 'on' if db_connected else 'off' }}">{{ 'Database connected' if db_connected else 'Database offline' }}</p>
+        <h1>Save User Details</h1>
+        <p>Add a username, phone and place. Each entry is stored in MySQL.</p>
+        <p class="count"><strong>{{ rows|length if db_connected else '–' }}</strong> saved entries</p>
+      </aside>
+      <form method="post">
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+          <p class="flash {{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+        <label for="username">Username</label>
+        <input id="username" name="username" maxlength="100" placeholder="e.g. Alex" required>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" maxlength="20" placeholder="e.g. +91 9876543210" required>
+        <label for="place">Place</label>
+        <input id="place" name="place" maxlength="100" placeholder="e.g. Bengaluru" required>
+        <div class="actions">
+          <button class="save" type="submit">Save details</button>
+          <button class="reset" type="reset">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <section>
+      <h2>Recent entries</h2>
+      {% if rows %}
+      <table>
+        <thead><tr><th>ID</th><th>Username</th><th>Phone</th><th>Place</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr><td>{{ r.id }}</td><td><span class="avatar">{{ r.username[:1]|upper }}</span>{{ r.username }}</td><td>{{ r.phone }}</td><td>{{ r.place }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">{{ 'No entries yet. Add the first one above.' if db_connected else 'Entries will appear when the database is reachable.' }}</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
